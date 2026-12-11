@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "width": 13,
+  "height": 8,
+  "horizon": 42,
+  "walls": [
+    {"x":3,"y":2},{"x":4,"y":2},{"x":5,"y":2},{"x":7,"y":2},{"x":8,"y":2},{"x":9,"y":2},
+    {"x":3,"y":5},{"x":4,"y":5},{"x":5,"y":5},{"x":7,"y":5},{"x":8,"y":5},{"x":9,"y":5}
+  ],
+  "chargers": [{"x":5,"y":3},{"x":6,"y":4},{"x":10,"y":4}],
+  "blocks": [{"cell":{"x":6,"y":3},"from":4,"until":8}],
+  "robots": [
+    {"id":"Juniper","start":{"x":1,"y":3},"battery":7,"capacity":16},
+    {"id":"Linden","start":{"x":11,"y":3},"battery":13,"capacity":16},
+    {"id":"Maple","start":{"x":6,"y":6},"battery":9,"capacity":16}
+  ],
+  "tasks": [
+    {"id":"West-Pallet","pickup":{"x":2,"y":3},"drop":{"x":11,"y":4},"robot":"Juniper"},
+    {"id":"Returns","pickup":{"x":10,"y":3},"drop":{"x":2,"y":3},"robot":"Linden"},
+    {"id":"Cold-Stock","pickup":{"x":6,"y":5},"drop":{"x":6,"y":1},"robot":"Maple"},
+    {"id":"Overflow","pickup":{"x":10,"y":6},"drop":{"x":11,"y":5}}
+  ]
+}

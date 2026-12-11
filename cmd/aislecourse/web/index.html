@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183334">
+  <title>Aislecourse</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Aislecourse</div>
+    <div class="files">
+      <label class="button" id="import-label">Import scenario<input id="import" type="file" accept=".json,application/json"></label>
+      <button id="export" type="button">Export scenario</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="heading">
+      <div>
+        <h1>Warehouse floor</h1>
+        <p id="status" role="status">Loading scenario…</p>
+      </div>
+      <div class="actions">
+        <button id="replan" disabled>Replan from here</button>
+        <button id="plan" class="primary" disabled>Plan routes</button>
+      </div>
+    </div>
+
+    <dl class="summary" aria-label="Scenario metrics">
+      <div><dt>Fleet</dt><dd id="count-robots">—</dd></div>
+      <div><dt>Tasks remaining</dt><dd id="count-tasks">—</dd></div>
+      <div><dt>Plan duration</dt><dd id="count-ticks">—</dd></div>
+      <div><dt>Move steps</dt><dd id="count-moves">—</dd></div>
+    </dl>
+
+    <div class="workbench">
+      <section class="floor" aria-labelledby="floor-heading">
+        <div class="panel-head">
+          <h2 id="floor-heading">Floor plan</h2>
+          <label for="mode">Edit cell</label>
+          <select id="mode">
+            <option value="inspect">Inspect</option>
+            <option value="wall">Toggle wall</option>
+            <option value="charger">Toggle charger</option>
+            <option value="obstacle">Toggle closure</option>
+          </select>
+        </div>
+        <div id="map-scroll" class="map-scroll" aria-label="Scrollable warehouse floor" tabindex="0">
+          <div id="map" class="map" aria-label="Warehouse cells"></div>
+        </div>
+        <div class="legend" aria-label="Map legend">
+          <span><i class="wall"></i>Wall</span>
+          <span><i class="charger"></i>Charger</span>
+          <span><i class="obstacle"></i>Closure</span>
+          <span><i class="pickup"></i>Pickup</span>
+          <span><i class="drop"></i>Drop</span>
+          <span><i class="path"></i>Route</span>
+        </div>
+        <div class="playback">
+          <div class="play-buttons">
+            <button id="reset" type="button" disabled title="Return to first tick">Reset</button>
+            <button id="back" type="button" disabled aria-label="Previous tick">‹</button>
+            <button id="play" type="button" disabled>Play</button>
+            <button id="forward" type="button" disabled aria-label="Next tick">›</button>
+          </div>
+          <label class="scrubber" for="tick"><span id="tick-status">Tick 0</span>
+            <input id="tick" type="range" min="0" max="0" value="0" disabled>
+          </label>
+        </div>
+      </section>
+
+      <aside class="dispatch" aria-labelledby="dispatch-heading">
+        <div class="panel-head"><h2 id="dispatch-heading">Dispatch</h2></div>
+        <div class="tabs" role="tablist" aria-label="Scenario settings">
+          <button role="tab" id="fleet-tab" aria-controls="fleet" aria-selected="true">Fleet</button>
+          <button role="tab" id="tasks-tab" aria-controls="tasks" aria-selected="false" tabindex="-1">Tasks</button>
+          <button role="tab" id="layout-tab" aria-controls="layout" aria-selected="false" tabindex="-1">Layout</button>
+        </div>
+        <section id="fleet" role="tabpanel" aria-labelledby="fleet-tab">
+          <ul id="robots" class="item-list"></ul>
+          <form id="robot-form">
+            <h3>Add robot</h3>
+            <div class="fields">
+              <label>ID<input name="id" required maxlength="48"></label>
+              <label>Start X<input name="x" type="number" required min="0" value="0"></label>
+              <label>Start Y<input name="y" type="number" required min="0" value="0"></label>
+              <label>Battery<input name="battery" type="number" required min="0" value="10"></label>
+              <label>Capacity<input name="capacity" type="number" required min="1" max="96" value="10"></label>
+            </div>
+            <button type="submit">Add robot</button>
+          </form>
+        </section>
+
+        <section id="tasks" role="tabpanel" aria-labelledby="tasks-tab" hidden>
+          <ul id="jobs" class="item-list"></ul>
+          <form id="task-form">
+            <h3>Add delivery</h3>
+            <div class="fields">
+              <label>ID<input name="id" required maxlength="48"></label>
+              <label>Pickup X<input name="px" type="number" required min="0" value="0"></label>
+              <label>Pickup Y<input name="py" type="number" required min="0" value="0"></label>
+              <label>Drop X<input name="dx" type="number" required min="0" value="0"></label>
+              <label>Drop Y<input name="dy" type="number" required min="0" value="0"></label>
+              <label>Robot<select name="robot"></select></label>
+            </div>
+            <button type="submit">Add delivery</button>
+          </form>
+        </section>
+
+        <section id="layout" role="tabpanel" aria-labelledby="layout-tab" hidden>
+          <form id="layout-form">
+            <h3>Plan bounds</h3>
+            <div class="fields">
+              <label>Columns<input name="width" type="number" required min="1" max="32"></label>
+              <label>Rows<input name="height" type="number" required min="1" max="32"></label>
+              <label>Horizon<input name="horizon" type="number" required min="1" max="256"></label>
+            </div>
+            <button type="submit">Apply bounds</button>
+          </form>
+          <div class="closure-settings">
+            <h3>Temporary closures</h3>
+            <div class="fields">
+              <label>Start tick<input id="closure-from" type="number" min="0" value="0"></label>
+              <label>End tick<input id="closure-until" type="number" min="1" value="12"></label>
+            </div>
+            <p>Choose Toggle closure, then select a cell.</p>
+            <ul id="closures" class="item-list"></ul>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
