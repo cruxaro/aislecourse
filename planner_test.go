@@ -172,6 +172,9 @@ func TestVerifierRejectsCrossingEdges(t *testing.T) {
 func TestDecoderRejectsAmbiguousAndOverlongJSON(t *testing.T) {
 	for _, input := range []string{
 		`{"version":1,"version":1}`, `{"version":1,"Width":4}`, `[]`, `{}{}`,
+		`{"version":1,"width":2,"height":1,"horizon":2,
+		"robots":[{"id":"a","start":{"x":0,"y":0},"battery":1,"capacity":1}],
+		"walls":[],"wall\u017f":[]}`,
 		strings.Repeat("[", 100) + "0" + strings.Repeat("]", 100),
 		strings.Repeat(" ", aislecourse.MaxScenarioBytes+1),
 	} {

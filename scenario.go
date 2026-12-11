@@ -105,7 +105,9 @@ func checkJSON(d *json.Decoder, depth int) error {
 				return err
 			}
 			name, ok := key.(string)
-			if !ok || name != strings.ToLower(name) || keys[name] {
+			if !ok || name == "" || strings.IndexFunc(name, func(c rune) bool {
+				return !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_')
+			}) >= 0 || keys[name] {
 				return fmt.Errorf("invalid or repeated scenario member %q", key)
 			}
 			keys[name] = true
