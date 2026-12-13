@@ -8,6 +8,11 @@ Aislecourse is a local workbench for planning warehouse deliveries on a discrete
 
 Use Go 1.25 or newer and a browser. There are no external Go or web dependencies.
 
+Download the [v0.1.0 source archive and SHA-256 manifest](https://github.com/cruxaro/aislecourse/releases/tag/v0.1.0)
+with access to the private repository. Verify the archive with
+`shasum -a 256 -c SHA256SUMS` before extracting it. Run the commands below
+from the extracted directory or a source checkout.
+
 ```sh
 go install ./cmd/aislecourse
 aislecourse serve
